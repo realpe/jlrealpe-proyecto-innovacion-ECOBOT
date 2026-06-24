@@ -1,0 +1,68 @@
+{
+  "modo": "barrido",
+  "config": {
+    "modelo": "yolo11n_ncnn_model",
+    "device": "cpu",
+    "imgsz": 320,
+    "conf": 0.5,
+    "ciclos": 20,
+    "delay": 3.0,
+    "repeticiones": 30,
+    "warmup": 10,
+    "estres": false,
+    "barrido": true,
+    "camara": 0,
+    "ancho": 640,
+    "alto": 480,
+    "imagen": "imagen.png",
+    "salida": "rp3_barrido.json"
+  },
+  "sistema_inicio": {
+    "fecha_hora": "2026-06-21T14:19:54",
+    "sistema": "Linux 6.12.75+rpt-rpi-v8",
+    "arquitectura": "aarch64",
+    "python": "3.13.5",
+    "es_jetson": false,
+    "torch": "2.12.1+cpu",
+    "cuda_disponible": false,
+    "ultralytics": "8.4.73",
+    "temp_max_C": 45.6
+  },
+  "sistema_fin": {
+    "fecha_hora": "2026-06-21T14:20:35",
+    "sistema": "Linux 6.12.75+rpt-rpi-v8",
+    "arquitectura": "aarch64",
+    "python": "3.13.5",
+    "es_jetson": false,
+    "torch": "2.12.1+cpu",
+    "cuda_disponible": false,
+    "ultralytics": "8.4.73",
+    "temp_max_C": 45.1
+  },
+  "barrido": [
+    {
+      "imgsz": 320,
+      "media_ms": 375.94,
+      "p95_ms": 387.85,
+      "fps_media": 2.66,
+      "clase_top": "PET_Bottle",
+      "conf_media": 0.894
+    },
+    {
+      "imgsz": 224,
+      "media_ms": 433.26,
+      "p95_ms": 453.25,
+      "fps_media": 2.31,
+      "clase_top": "PET_Bottle",
+      "conf_media": 1.0
+    },
+    {
+      "imgsz": 192,
+      "media_ms": 331.16,
+      "p95_ms": 349.15,
+      "fps_media": 3.02,
+      "clase_top": "PET_Bottle",
+      "conf_media": 1.0
+    }
+  ]
+}

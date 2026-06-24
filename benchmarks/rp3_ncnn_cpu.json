@@ -1,0 +1,71 @@
+{
+  "config": {
+    "modelo": "yolo11n_ncnn_model",
+    "device": "cpu",
+    "imgsz": 320,
+    "conf": 0.5,
+    "ciclos": 20,
+    "delay": 3.0,
+    "repeticiones": 5,
+    "warmup": 10,
+    "camara": 0,
+    "ancho": 640,
+    "alto": 480,
+    "imagen": "imagen.png",
+    "salida": "benchmark_temporizador.json"
+  },
+  "sistema_inicio": {
+    "fecha_hora": "2026-06-21T13:46:32",
+    "sistema": "Linux 6.12.75+rpt-rpi-v8",
+    "arquitectura": "aarch64",
+    "python": "3.13.5",
+    "es_jetson": false,
+    "torch": "2.12.1+cpu",
+    "cuda_disponible": false,
+    "ultralytics": "8.4.73",
+    "temp_max_C": 45.1
+  },
+  "sistema_fin": {
+    "fecha_hora": "2026-06-21T13:48:12",
+    "sistema": "Linux 6.12.75+rpt-rpi-v8",
+    "arquitectura": "aarch64",
+    "python": "3.13.5",
+    "es_jetson": false,
+    "torch": "2.12.1+cpu",
+    "cuda_disponible": false,
+    "ultralytics": "8.4.73",
+    "temp_max_C": 45.1
+  },
+  "latencia_inferencia_ms": {
+    "n_muestras": 100,
+    "media_ms": 364.34,
+    "p50_ms": 378.37,
+    "p95_ms": 386.0,
+    "min_ms": 270.18,
+    "max_ms": 396.08,
+    "desv_ms": 32.36,
+    "fps_media": 2.74
+  },
+  "detecciones_por_foto": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+  ]
+}

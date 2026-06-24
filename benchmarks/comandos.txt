@@ -1,0 +1,14 @@
+1 - latencia limpia
+python benchmark_temporizador.py --modelo yolo11n_ncnn_model --device cpu \
+    --imgsz 320 --ciclos 20 --delay 3 --repeticiones 5 --imagen imagen.png \
+    --salida rp3_normal.json
+	
+2 - estres
+python benchmark_temporizador.py --modelo yolo11n_ncnn_model --device cpu \
+    --estres --imgsz 320 --ciclos 200 --delay 1 --repeticiones 5 --imagen imagen.png \
+    --salida rp3_estres.json
+	
+3 - barrido de resolucion con confianza
+python benchmark_temporizador.py --modelo yolo11n_ncnn_model --device cpu \
+    --barrido --repeticiones 30 --imagen imagen.png \
+    --salida rp3_barrido.json

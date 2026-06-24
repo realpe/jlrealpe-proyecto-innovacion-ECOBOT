@@ -1,0 +1,30 @@
+# --- LaTeX (artefactos de compilación; el .tex y el .pdf sí se versionan) ---
+*.aux
+*.log
+*.out
+*.toc
+*.lof
+*.lot
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+*.bbl
+*.blg
+
+# --- Python ---
+__pycache__/
+*.pyc
+.venv/
+venv/
+env/
+
+# --- Específicos de hardware / regenerables (NO versionar) ---
+*.engine
+# Nota: best.pt y best.onnx SI se versionan (son pequenos).
+# El dataset completo y los entornos virtuales, no.
+
+# --- Sistema operativo / editores ---
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

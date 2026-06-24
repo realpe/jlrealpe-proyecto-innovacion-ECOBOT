@@ -1,0 +1,413 @@
+\documentclass[10pt,twocolumn,letterpaper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{mathptmx}
+\usepackage{courier}
+\usepackage[letterpaper,top=0.75in,bottom=0.85in,left=0.62in,right=0.62in,columnsep=0.24in]{geometry}
+\usepackage{graphicx}
+\usepackage[table,dvipsnames]{xcolor}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{multirow}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{titlesec}
+\usepackage{enumitem}
+\usepackage{stfloats}
+\usepackage{amssymb}
+\usepackage{textcomp}
+\usepackage{tikz}
+\usepackage{pgfplots}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,calc,fit,backgrounds,decorations.pathreplacing,decorations.pathmorphing}
+\pgfplotsset{compat=1.16}
+
+% ---- Paleta institucional ----
+\definecolor{hdr}{HTML}{1F4E79}
+\definecolor{zeb}{HTML}{EAF0F7}
+\definecolor{cGreen}{HTML}{2E7D32}
+\definecolor{cBlue}{HTML}{1F4E79}
+\definecolor{cOrange}{HTML}{D9730A}
+\definecolor{cGray}{HTML}{6B7280}
+\definecolor{cRed}{HTML}{B23A3A}
+\definecolor{barRP}{HTML}{8FA3B8}
+\definecolor{barJ}{HTML}{1F4E79}
+
+\newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\renewcommand{\thesection}{\Roman{section}}
+\renewcommand{\thesubsection}{\Alph{subsection}}
+\titleformat{\section}[block]{\centering\normalsize\scshape}{\thesection.}{0.5em}{}
+\titleformat{\subsection}[block]{\normalsize\itshape}{\thesubsection.}{0.5em}{}
+\titlespacing{\section}{0pt}{8pt}{4pt}
+\titlespacing{\subsection}{0pt}{6pt}{2pt}
+\captionsetup{font=small,labelsep=period}
+\captionsetup[figure]{name=Fig.}
+\captionsetup[table]{name=Tabla,position=top}
+\renewcommand{\arraystretch}{1.28}
+\renewcommand{\refname}{Referencias}
+\newcommand{\fle}{\,$\rightarrow$\,}
+\setlength{\parindent}{1em}\setlength{\parskip}{0pt}
+\tolerance=1200\hbadness=2000\emergencystretch=1.5em
+
+% ---- Estilos comunes de diagramas ----
+\tikzset{
+  dbox/.style={draw, rounded corners=2.2pt, align=center, font=\footnotesize,
+               minimum height=8.5mm, inner sep=3.5pt, line width=0.5pt},
+  gbox/.style={dbox, fill=cGreen!12, draw=cGreen!75!black},
+  bbox/.style={dbox, fill=cBlue!9,  draw=cBlue!75!black},
+  obox/.style={dbox, fill=cOrange!16, draw=cOrange!85!black},
+  nbox/.style={dbox, fill=black!4,  draw=black!45},
+  hbox/.style={dbox, fill=hdr!14,   draw=hdr, line width=1pt},
+  rbox/.style={dbox, fill=cRed!8,   draw=cRed!75!black},
+  note/.style={font=\scriptsize, align=center, text=black!70},
+  arr/.style={-{Stealth[length=2.2mm,width=1.8mm]}, line width=0.7pt},
+  darr/.style={-{Stealth[length=2.2mm,width=1.8mm]}, line width=0.7pt, dashed},
+}
+
+\begin{document}
+
+\twocolumn[{%
+\begin{center}
+{\LARGE\bfseries Reporte del Tercer Corte: Proyecto ECOBOT\par}
+\vspace{4pt}
+{\large\itshape Evaluación comparativa de plataformas de cómputo en el borde\\
+(Raspberry Pi 3 B+ vs.\ NVIDIA Jetson Orin Nano Super) y arquitectura de captura por evento\par}
+\vspace{12pt}
+\begin{tabular}{ccc}
+\textbf{Alejandra Forero Rodríguez} & \textbf{José Luis Realpe Muñoz} & \textbf{Santiago Aristizábal}\\[2pt]
+Facultad Barberi de Ingeniería, & Facultad Barberi de Ingeniería, & Facultad Barberi de Ingeniería,\\
+Diseño y Ciencias Aplicadas & Diseño y Ciencias Aplicadas & Diseño y Ciencias Aplicadas\\
+Universidad ICESI & Universidad ICESI & Universidad ICESI\\
+Santiago de Cali, Valle del Cauca & Santiago de Cali, Valle del Cauca & Santiago de Cali, Valle del Cauca\\
+\end{tabular}
+\end{center}
+\vspace{14pt}
+}]
+
+\noindent\textbf{\textit{Resumen}}---\textit{Este corte da continuidad al hallazgo central del segundo corte ---que el cuello de botella del sistema ECOBOT no es el modelo de detección sino la adquisición de la imagen--- y aborda dos frentes. Primero, una evaluación comparativa de rendimiento de inferencia, con metodología idéntica, entre la plataforma actual (Raspberry Pi 3 B+ ejecutando YOLO11n exportado a NCNN sobre CPU) y una plataforma candidata de actualización (NVIDIA Jetson Orin Nano Super con el mismo modelo exportado a TensorRT FP16 sobre GPU). La Raspberry Pi 3 B+ alcanza una latencia de inferencia por foto de 364,3~ms (2,74~FPS), estable y sin degradación térmica bajo carga sostenida; la Jetson, en su modo de máximo rendimiento, alcanza 24,6~ms (40,7~FPS), aproximadamente 15$\times$ más rápida, con un consumo medido de apenas 6,6~W. Segundo, se formaliza la arquitectura de captura por evento (conteo por sensor desacoplado de la clasificación por visión) y se identifican dos paradigmas de operación ---captura disparada y video en vivo--- cuyo distinto requerimiento de cómputo determina el dimensionamiento del equipo. Se concluye que la Raspberry Pi 3 B+ está justa para la captura disparada y la Jetson sobredimensionada para YOLO11n; se recomienda una plataforma intermedia (Raspberry Pi 4/5), a validar, salvo que se adopte inferencia en vivo. Se propone además un rediseño físico de la estación.}
+
+\vspace{6pt}
+\noindent\textbf{\textit{Términos clave}}---\textit{yolo11n, ncnn, tensorrt, raspberry pi, jetson orin nano, edge computing, benchmark de latencia, captura por evento, conteo por sensor, clasificación de residuos.}
+\vspace{4pt}
+
+\section{Introducción y objetivos del tercer corte}
+El segundo corte estableció dos hechos que enmarcan este trabajo. Primero, que el subsistema de software ---entrenamiento de YOLO11n, exportación a NCNN y despliegue sobre la Raspberry Pi 3 B+--- es funcional: ante una imagen nítida y con el objeto completo, el modelo detecta y clasifica correctamente (confianzas de 0,78--0,88). Segundo, que el cuello de botella no es el modelo sino la adquisición de la imagen, por el \textit{motion blur} severo durante la caída del objeto y por la geometría de captura, que solo expone una fracción lateral del residuo. Sobre esa base, el segundo corte dejó comprometido comparar YOLO11n frente a alternativas para reducir la latencia en la Pi 3 B+ y rediseñar el momento de captura.
+
+Este corte ejecuta esos compromisos y agrega la dimensión de plataforma. Los objetivos concretos fueron: (i) medir, con una metodología única y reproducible en ambos equipos, la latencia de inferencia por foto en la Raspberry Pi 3 B+ y en una NVIDIA Jetson Orin Nano Super; (ii) caracterizar la estabilidad de la Pi 3 B+ bajo carga sostenida y explorar optimizaciones de bajo costo; (iii) cuantificar la mejora real que aporta la GPU de la Jetson y su costo en consumo; (iv) formalizar la arquitectura de captura por evento; y (v) traducir todo lo anterior en una recomendación de dimensionamiento de hardware y un rediseño físico de la estación.
+
+\section{Materiales y configuración experimental}
+\subsection{Plataformas de hardware}
+Se compararon dos plataformas. La actual es una Raspberry Pi 3 Model B+ (CPU quad-core Cortex-A53 a 1,4~GHz, 1~GB de RAM) con disipador pasivo, sin GPU utilizable para inferencia. La candidata de actualización es una NVIDIA Jetson Orin Nano Super (GPU Ampere, CPU Cortex-A78AE de 6 núcleos a 1,5~GHz, 8~GB de RAM, refrigeración activa). Ambas usan una webcam USB Logitech C920 como sensor de captura, aunque las mediciones de latencia se realizaron sobre una imagen fija para aislar la inferencia. La Fig.~\ref{fig:hw} muestra ambos equipos.
+
+\begin{figure*}[t]
+\centering
+\begin{subfigure}{0.40\textwidth}\centering\includegraphics[width=\linewidth]{fig/hw_rp3.png}\caption{Raspberry Pi 3 B+ (plataforma actual).}\end{subfigure}\hspace{0.04\textwidth}
+\begin{subfigure}{0.40\textwidth}\centering\includegraphics[width=\linewidth]{fig/hw_jetson.png}\caption{NVIDIA Jetson Orin Nano Super (candidata).}\end{subfigure}
+\caption{Plataformas de cómputo en el borde evaluadas.}
+\label{fig:hw}
+\end{figure*}
+
+\subsection{Modelo y formato de despliegue}
+El modelo es YOLO11n, entrenado para cinco clases (Can, HDPE, PET\_Bottle, Plastic\_wrapper, Tetrapak) sobre un dataset híbrido (Roboflow + fotografías propias). El factor decisivo de esta comparación es que cada plataforma se evaluó en su forma óptima de operación, no con un formato común: la Raspberry Pi 3 B+, al ser CPU-only, ejecuta el modelo exportado a NCNN (el motor más eficiente para CPU ARM); la Jetson ejecuta el mismo modelo exportado a TensorRT con precisión FP16 sobre la GPU Ampere, que es donde rinde. La exportación a TensorRT se realizó en la propia Jetson (el motor \texttt{.engine} es específico del hardware) y tomó 415~s por única vez. La Tabla~\ref{tab:config} resume la configuración de software.
+
+\begin{table*}[t]
+\centering
+\caption{Configuración de software de las plataformas evaluadas.}
+\label{tab:config}
+\rowcolors{2}{white}{zeb}
+\begin{tabular}{L{0.20\textwidth} L{0.37\textwidth} L{0.37\textwidth}}
+\rowcolor{hdr}{\color{white}\bfseries Característica} & {\color{white}\bfseries Raspberry Pi 3 B+} & {\color{white}\bfseries Jetson Orin Nano Super}\\
+\toprule
+Sistema operativo & Raspberry Pi OS Trixie (Debian 13) 64-bit & JetPack 6.2.1 (L4T R36.4.4), Ubuntu 22.04\\
+Kernel / Python & 6.12.75-rpi-v8 / 3.13.5 & 5.15.148-tegra / 3.10.12\\
+PyTorch & 2.12.1+cpu (sin CUDA) & 2.10.0 con CUDA 12.6\\
+Ultralytics & 8.4.73 & 8.4.75\\
+Motor de inferencia & NCNN (CPU) & TensorRT 10.3.0 FP16 (GPU)\\
+Modo de energía & nominal ($\sim$5~W TDP) & 15~W y MAXN\_SUPER (25~W)\\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\subsection{Imagen de prueba}
+Para aislar la latencia de inferencia del ruido de la cámara, todas las mediciones se ejecutaron sobre la misma imagen fija (Fig.~\ref{fig:test}): una botella PET transparente, vertical y completa. El modelo la clasifica correctamente como PET\_Bottle con 0,894 de confianza en la Pi 3 B+ y 0,866 en la Jetson. Usar la misma imagen en ambos equipos garantiza que la comparación mida el equipo, no la entrada.
+
+\begin{figure}[t]\centering\includegraphics[height=1.95in]{fig/test_image.png}\caption{Imagen de prueba usada en todas las mediciones (PET\_Bottle).}\label{fig:test}\end{figure}
+
+\subsection{Metodología de medición}
+Se desarrolló un único script de \textit{benchmark}, ejecutable sin cambios en ambas plataformas, que garantiza una metodología idéntica. El disparo de cada ciclo se simula con un temporizador (a falta de sensor físico). Un punto metodológico clave es que el temporizador y la captura quedan fuera del cronómetro: solo se mide la llamada al modelo. Además, se descartan 10 inferencias de calentamiento (\textit{warmup}) antes de medir, porque la primera inferencia incluye la carga de pesos y la construcción de \textit{kernels} CUDA/TensorRT, que no se repiten en operación normal. Cada corrida acumula 100 mediciones (20 ciclos $\times$ 5 inferencias) y reporta media, p50, p95, mínimo, máximo, desviación y FPS, junto con temperatura y modo de energía. La Fig.~\ref{fig:pipe} ilustra el \textit{pipeline}.
+
+% ===================== FIG 3: PIPELINE =====================
+\begin{figure*}[t]
+\centering
+\resizebox{0.96\textwidth}{!}{%
+\begin{tikzpicture}[node distance=6mm]
+\node[nbox,text width=20mm] (t) {Temporizador\\(cada $N$ s)\\simula sensor};
+\node[nbox,text width=20mm,right=of t] (c) {Captura\\de foto\\(o imagen fija)};
+\node[obox,text width=20mm,right=of c] (w) {Warmup\\(10 inf.)\\\textbf{NO} medidas};
+\node[hbox,text width=22mm,right=of w] (i) {\textbf{Inferencia}\\\textbf{MEDIDA}\\(cronómetro)};
+\node[gbox,text width=24mm,right=of i] (s) {Estadística\\media/p50/p95/FPS\\+ temp + JSON};
+\draw[arr] (t)--(c); \draw[arr] (c)--(w); \draw[arr] (w)--(i); \draw[arr] (i)--(s);
+\draw[decorate,decoration={brace,amplitude=4pt,mirror},hdr,line width=0.8pt]
+  ([yshift=-3mm]i.south west) -- ([yshift=-3mm]i.south east);
+\node[note,text=hdr,below=7mm of i] {\itshape solo esto entra en la métrica de latencia};
+\end{tikzpicture}}
+\caption{Pipeline de medición: solo la inferencia entra en la métrica de latencia.}\label{fig:pipe}
+\end{figure*}
+
+\section{Resultados experimentales}
+\subsection{Latencia en la Raspberry Pi 3 B+ (NCNN-CPU)}
+En condiciones normales, la Raspberry Pi 3 B+ alcanza una latencia media de 364,3~ms por inferencia (p95~=~385,0~ms; desviación 32,9~ms), equivalente a 2,74~FPS, con detección correcta en los 20 ciclos (PET\_Bottle, conf.\ 0,894). La temperatura se mantuvo en torno a 45~$^\circ$C. Este valor es coherente, y más preciso, que el rango de 0,56--1~s reportado en el segundo corte: aquella medición era de inferencia única (incluía costos de inicialización no recurrentes), mientras que la presente mide en régimen caliente, que es el de operación real.
+
+\subsection{Estabilidad bajo carga sostenida (estrés)}
+Para verificar si la Pi 3 B+ sostiene su rendimiento, se ejecutó una prueba de estrés de 1000 inferencias consecutivas (200 ciclos, \textit{delay} de 1~s). La latencia media fue 367,7~ms (2,72~FPS), prácticamente idéntica a la normal. El análisis de degradación, que compara el primer tercio de la corrida contra el último, arrojó $-0{,}1$~\%: no hubo degradación. La temperatura pico fue de apenas 47,2~$^\circ$C (incremento de 1,7~$^\circ$C). Conclusión directa: con disipador pasivo, la Raspberry Pi 3 B+ no sufre \textit{thermal throttling} bajo carga continua para esta tarea; es estable.
+
+\subsection{Barrido de resolución y hallazgo sobre NCNN}
+Se evaluó el efecto de reducir la resolución de entrada (\textit{imgsz}) sobre el modelo NCNN. El resultado, reproducible incluso al aumentar el \textit{warmup}, fue contraintuitivo (Tabla~\ref{tab:barrido}): la resolución 224 resultó \emph{más} lenta que 320, lo que es físicamente imposible si todo lo demás es igual. La causa es técnica y relevante: el modelo NCNN se exportó con tamaño fijo (320). Al pedirle inferir a una resolución distinta, el motor introduce \textit{padding} o reescalado interno que añade trabajo en vez de quitarlo. La conclusión, citable, es que variar \textit{imgsz} sobre un modelo NCNN de tamaño fijo no reduce la latencia; para medir correctamente el \textit{trade-off} resolución/velocidad habría que exportar un modelo NCNN independiente por cada resolución. Las confianzas de la tabla son indicativas (una sola imagen).
+
+\begin{table}[t]
+\centering
+\caption{Barrido de resolución sobre el NCNN de tamaño fijo (RP3+). El orden anómalo evidencia la limitación del motor.}
+\label{tab:barrido}
+\rowcolors{2}{white}{zeb}
+\begin{tabular}{C{0.13\columnwidth} C{0.34\columnwidth} C{0.16\columnwidth} C{0.22\columnwidth}}
+\rowcolor{hdr}{\color{white}\bfseries imgsz} & {\color{white}\bfseries Lat.\ media (ms)} & {\color{white}\bfseries FPS} & {\color{white}\bfseries Conf.}\\
+\toprule
+320 & 375,9 & 2,66 & 0,894\\
+224 & 433,3 & 2,31 & 1,000\\
+192 & 331,2 & 3,02 & 1,000\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Overclock de la Raspberry Pi 3 B+ (descartado)}
+Como optimización de bajo costo sin cambio de hardware, se exploró un \textit{overclock} conservador a 1,45~GHz sin incremento de voltaje. El equipo no arrancó de forma estable a esa frecuencia y fue necesario revertir la configuración, sin daño. Dado que la prueba de estrés ya mostró que la Pi 3 B+ no está limitada por temperatura ni se degrada, el \textit{overclock} no aportaba margen relevante y se descartó. La plataforma \textit{stock} queda como configuración oficial del informe.
+
+\subsection{Latencia en la Jetson Orin Nano Super (TensorRT-GPU)}
+La Jetson se midió en sus dos modos de energía. En el modo de 15~W alcanzó 28,6~ms (35,0~FPS). En el modo de máximo rendimiento MAXN\_SUPER (25~W) alcanzó 24,6~ms (40,7~FPS; p95~=~25,2~ms; desviación 0,35~ms), con detección correcta (PET\_Bottle, conf.\ 0,866). La estabilidad es notable: la desviación es de apenas 0,35~ms, frente a los 32,9~ms de la Pi 3 B+. El salto frente a la plataforma actual es de aproximadamente 15$\times$ en latencia (364,3 \fle 24,6~ms) y el \textit{throughput} pasa de 2,74 a 40,7~FPS.
+
+No se realizó prueba de estrés en la Jetson, y la razón es metodológica, no una omisión: el monitoreo con \texttt{tegrastats} mostró que YOLO11n utiliza menos del 20~\% de la GPU (con la mayoría de las muestras en 0~\% de uso), porque el modelo es diminuto para esta plataforma. Una prueba de estrés mide la degradación bajo saturación; en un equipo que no se acerca a la saturación con esta carga, la prueba no tiene sentido: no hay nada que saturar. La Jetson está sobredimensionada para YOLO11n, y ese hecho es en sí mismo un resultado del informe.
+
+\subsection{Consumo y temperatura de la Jetson}
+Mediante \texttt{tegrastats} se registró el consumo total de la placa (VDD\_IN) y la temperatura. En reposo la placa consumió $\sim$5,5~W y durante los picos de inferencia subió a $\sim$6,6~W, muy por debajo del techo de 25~W del modo MAXN\_SUPER. La temperatura del chip (Tj) se mantuvo en $\sim$56--57~$^\circ$C. El dato es contundente para la decisión de actualización: la Jetson es $\sim$15$\times$ más rápida consumiendo prácticamente lo mismo que la Pi 3 B+ (6,6~W frente a $\sim$5~W nominales). El salto de rendimiento no tiene un costo energético significativo; el único costo real de actualizar es el precio del equipo.
+
+\subsection{Comparación global}
+La Tabla~\ref{tab:global} consolida los resultados. Las Fig.~\ref{fig:lat} y~\ref{fig:fps} los visualizan.
+
+\begin{table*}[b]
+\centering
+\caption{Resultados comparativos (misma metodología, modelo e imagen). Pi: consumo nominal (TDP); Jetson: consumo medido con \texttt{tegrastats}.}
+\label{tab:global}
+\rowcolors{2}{white}{zeb}
+\begin{tabular}{L{0.225\textwidth} C{0.105\textwidth} C{0.085\textwidth} C{0.075\textwidth} C{0.075\textwidth} C{0.105\textwidth} C{0.115\textwidth}}
+\rowcolor{hdr}{\color{white}\bfseries Plataforma / config.} & {\color{white}\bfseries Lat.\ media (ms)} & {\color{white}\bfseries p95 (ms)} & {\color{white}\bfseries FPS} & {\color{white}\bfseries Conf.} & {\color{white}\bfseries Temp.\ pico ($^\circ$C)} & {\color{white}\bfseries Consumo (W)}\\
+\toprule
+RP3+ NCNN-CPU (normal) & 364,3 & 385,0 & 2,74 & 0,894 & 45,1 & $\sim$5 (nom.)\\
+RP3+ NCNN-CPU (estrés 1000) & 367,7 & 381,9 & 2,72 & 0,894 & 47,2 & $\sim$5 (nom.)\\
+Jetson 15W TensorRT-GPU & 28,6 & 29,2 & 34,97 & 0,866 & $\sim$57 & $\sim$6,6 (med.)\\
+Jetson MAXN\_SUPER TensorRT-GPU & 24,6 & 25,2 & 40,69 & 0,866 & $\sim$57 & $\sim$6,6 (med.)\\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+% ===================== FIG 4: LATENCIA (PGFPlots) =====================
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=\columnwidth, height=5.4cm,
+  ybar, bar width=16pt,
+  ymin=0, ymax=440,
+  ytick={0,100,200,300,400},
+  ylabel={\footnotesize Latencia media (ms)},
+  symbolic x coords={RP3,J15,JM},
+  xtick=data,
+  xticklabels={RP3+\\NCNN-CPU, Jetson 15W\\TensorRT, Jetson MAXN\\TensorRT},
+  xticklabel style={font=\scriptsize,align=center},
+  yticklabel style={font=\scriptsize},
+  ylabel style={font=\footnotesize},
+  enlarge x limits=0.26,
+  nodes near coords,
+  nodes near coords style={font=\scriptsize\bfseries,/pgf/number format/.cd,use comma,fixed,fixed zerofill,precision=1},
+  axis lines=left, axis line style={-}, tick align=outside,
+  ymajorgrids, grid style={black!10},
+  clip=false,
+]
+% Una barra por addplot para asignar color por plataforma (bar shift=0pt las centra en su categoria)
+\addplot[bar shift=0pt,fill=cOrange,draw=cOrange!55!black] coordinates {(RP3,364.3)};
+\addplot[bar shift=0pt,fill=barRP,draw=barRP!60!black]   coordinates {(J15,28.6)};
+\addplot[bar shift=0pt,fill=hdr,draw=hdr!70!black]       coordinates {(JM,24.6)};
+% Anotacion "15x" con coordenadas relativas al eje (robustas ante cambios de tamano)
+\draw[cRed,line width=0.7pt,-{Stealth[length=2mm]}]
+   (rel axis cs:0.20,0.80) .. controls (rel axis cs:0.45,0.42) and (rel axis cs:0.63,0.20) .. (rel axis cs:0.82,0.12);
+\node[font=\scriptsize\bfseries,cRed,anchor=center] at (rel axis cs:0.55,0.64) {$\approx$15$\times$ más rápida};
+\end{axis}
+\end{tikzpicture}
+\caption{Latencia media por foto (menor es mejor). La Jetson es $\sim$15$\times$ más rápida que la Pi 3 B+.}\label{fig:lat}
+\end{figure}
+
+% ===================== FIG 5: FPS (PGFPlots) =====================
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=\columnwidth, height=5.4cm,
+  ybar, bar width=16pt,
+  ymin=0, ymax=48,
+  ytick={0,10,20,30,40},
+  ylabel={\footnotesize FPS (inferencias/s)},
+  symbolic x coords={RP3,J15,JM},
+  xtick=data,
+  xticklabels={RP3+\\NCNN-CPU, Jetson 15W\\TensorRT, Jetson MAXN\\TensorRT},
+  xticklabel style={font=\scriptsize,align=center},
+  yticklabel style={font=\scriptsize},
+  ylabel style={font=\footnotesize},
+  enlarge x limits=0.26,
+  nodes near coords,
+  nodes near coords style={font=\scriptsize\bfseries,/pgf/number format/.cd,use comma,fixed,fixed zerofill,precision=2},
+  axis lines=left, axis line style={-}, tick align=outside,
+  ymajorgrids, grid style={black!10},
+  clip=false,
+]
+% Misma codificacion de color por plataforma que la Fig. de latencia
+\addplot[bar shift=0pt,fill=cOrange,draw=cOrange!55!black] coordinates {(RP3,2.74)};
+\addplot[bar shift=0pt,fill=barRP,draw=barRP!60!black]   coordinates {(J15,34.97)};
+\addplot[bar shift=0pt,fill=hdr,draw=hdr!70!black]       coordinates {(JM,40.69)};
+\draw[cRed,dashed,line width=0.8pt] (axis cs:RP3,8) -- (axis cs:JM,8);
+\node[font=\scriptsize,cRed,anchor=east,fill=white,inner sep=1.5pt] at (axis cs:JM,12) {umbral práctico video en vivo};
+\end{axis}
+\end{tikzpicture}
+\caption{Throughput sostenido (FPS, mayor es mejor). La línea marca el umbral práctico para video en vivo.}\label{fig:fps}
+\end{figure}
+
+\section{Discusión: paradigmas y dimensionamiento}
+\subsection{Dos paradigmas con requerimientos opuestos}
+La interpretación de los resultados depende de cómo se opere la estación. Existen dos paradigmas (Fig.~\ref{fig:par}). En el Paradigma~A (captura disparada por sensor), el conteo lo realiza un sensor y la inferencia ocurre sobre una foto fija, sin urgencia: la latencia no es crítica, porque entre depósito y depósito transcurren segundos. En el Paradigma~B (inferencia en vivo sobre el \textit{stream}), el conteo se hace por línea de cruce en video continuo, lo que exige suficientes FPS para observar cada objeto en varios fotogramas; a baja tasa de muestreo aparece \textit{aliasing} temporal y el conteo se pierde o se duplica.
+
+% ===================== FIG 6: PARADIGMAS =====================
+\begin{figure*}[t]
+\centering
+\resizebox{0.97\textwidth}{!}{%
+\begin{tikzpicture}[node distance=5mm]
+% --- Paradigma A ---
+\node[gbox,text width=22mm] (a1) {Sensor\\detecta objeto};
+\node[gbox,text width=22mm,right=of a1] (a2) {\textbf{Conteo +1}\\(sensor)};
+\node[bbox,text width=22mm,right=of a2] (a3) {Foto + YOLO\\(diferible)};
+\node[nbox,text width=70mm,below=8mm of a2] (an) {Latencia \textbf{NO} crítica $\rightarrow$ RP3+ basta (justa)};
+\draw[arr] (a1)--(a2); \draw[arr] (a2)--(a3);
+\draw[arr] (a2.south) -- (an.north);
+\node[font=\footnotesize\bfseries,cBlue,above=2mm of a1.north west,anchor=west,xshift=-2mm] {Paradigma A --- Captura disparada};
+% --- separador ---
+\coordinate (sep) at ($(a3.east)+(12mm,0)$);
+\draw[black!30,dashed,line width=0.8pt] ($(sep)+(0,16mm)$) -- ($(sep)+(0,-26mm)$);
+% --- Paradigma B ---
+\node[obox,text width=22mm,right=24mm of a3] (b1) {Stream\\de video};
+\node[obox,text width=22mm,right=of b1] (b2) {\textbf{Conteo línea}\\de cruce};
+\node[bbox,text width=22mm,right=of b2] (b3) {YOLO por\\frame};
+\node[rbox,text width=70mm,below=8mm of b2] (bn) {FPS \textbf{crítico} $\rightarrow$ RP3+ insuficiente (2,74 FPS)};
+\draw[arr] (b1)--(b2); \draw[arr] (b2)--(b3);
+\draw[arr] (b2.south) -- (bn.north);
+\node[font=\footnotesize\bfseries,cOrange,above=2mm of b1.north west,anchor=west,xshift=-2mm] {Paradigma B --- Inferencia en vivo};
+% --- banner inferior ---
+\node[draw,rounded corners=2.5pt,fill=black!3,draw=black!40,line width=0.6pt,
+      text width=0.93\textwidth,align=center,font=\footnotesize,below=10mm of $(an)!0.5!(bn)$]
+      (ban) {En \textbf{AMBOS} casos la captura debe resolverse primero: objeto nítido, completo y a velocidad manejable. El equipo potente es necesario, pero no suficiente.};
+\end{tikzpicture}}
+\caption{Los dos paradigmas de operación y su impacto en el dimensionamiento del equipo. El dimensionamiento del equipo depende del paradigma elegido.}\label{fig:par}
+\end{figure*}
+
+El criterio cuantitativo es directo. Para un conteo fiable por línea de cruce se requiere observar el objeto en al menos tres fotogramas; a $R$ FPS, el objeto debe permanecer en cuadro $T \geq 3/R$ segundos. A los 2,74~FPS de la Pi 3 B+ esto exige que el objeto tarde más de $\sim$1,1~s en cruzar el campo, lo que es irreal para un flujo rápido; a los 40,7~FPS de la Jetson, el margen es amplio. Así, el mismo equipo que está sobredimensionado en el Paradigma~A puede ser el adecuado en el Paradigma~B.
+
+Es necesaria una precisión, encadenada con el segundo corte: la inferencia en vivo durante la caída libre del objeto no es viable con ningún equipo, por el \textit{motion blur}. El Paradigma~B solo aplica a una zona controlada donde el objeto se mueva a velocidad manejable y nítido. En ambos paradigmas la captura debe resolverse primero; el equipo potente es condición necesaria pero no suficiente.
+
+\subsection{Dimensionamiento de hardware}
+De los datos se desprende una conclusión clara. Para el Paradigma~A, la Raspberry Pi 3 B+ está justa: cumple (364~ms son de sobra para una captura disparada) pero sin margen de crecimiento y a baja tasa. La Jetson Orin Nano Super está sobredimensionada para YOLO11n: usa menos del 20~\% de su GPU. Entre ambos extremos hay un hueco que una Raspberry Pi 4 o 5 (CPU Cortex-A72/A76, sustancialmente más rápida que el A53, con 4~GB de RAM) llenaría con bajo costo y migración casi sin fricción. La mejora esperada proviene de la CPU, no de la RAM (YOLO11n es diminuto).
+
+Con honestidad metodológica: la Pi 4/5 no se midió en este corte, por lo que su rendimiento no se afirma sino que se plantea como recomendación a validar. La recomendación queda, además, condicionada al paradigma. Si la estación opera por captura disparada (Paradigma~A), la Pi 3 B+ cumple y una actualización a Pi 4/5 es una mejora opcional de holgura, no una necesidad; la Jetson sería injustificada. Si se requiere conteo e inferencia en vivo (Paradigma~B), la Pi 3 B+ es insuficiente, debe evaluarse si una Pi 4/5 alcanza los FPS mínimos y, de no hacerlo, la Jetson se justifica plenamente.
+
+\section{Arquitectura de captura por evento}
+La arquitectura propuesta resuelve la brecha de adquisición desacoplando dos problemas con exigencias opuestas (Fig.~\ref{fig:arq}). El conteo debe ser barato, determinista y en tiempo real: lo resuelve un sensor de presencia, donde cada evento de depósito suma uno, sin depender del modelo ni de la iluminación. La clasificación es costosa y puede fallar, pero no necesita ser ni rápida ni concurrente: la resuelve la cadena cámara~+~YOLO sobre una foto fija. El resultado clave es que, al desacoplar, la latencia del equipo deja de ser un bloqueante para el conteo: la inferencia pasa de ser crítica en tiempo a \textit{best-effort}, y puede incluso diferirse en cola o por lotes.
+
+% ===================== FIG 7: ARQUITECTURA (ciclo vertical) =====================
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[node distance=4.2mm]
+\node[nbox,text width=52mm] (r) {En reposo --- esperando depósito};
+\node[gbox,text width=52mm,below=of r] (cn) {Sensor detecta objeto $\rightarrow$ \textbf{CONTEO +1}\\(fuente de verdad, confiable)};
+\node[bbox,text width=52mm,below=of cn] (cap) {Captura de foto\\(objeto quieto y encuadrado)};
+\node[bbox,text width=52mm,below=of cap] (inf) {\textbf{Inferencia YOLO11n}\\(best-effort, puede diferirse)};
+\node[bbox,text width=52mm,below=of inf] (reg) {Registro: clase + confianza\\o marcar \texttt{baja\_confianza}};
+\node[nbox,text width=52mm,below=of reg] (cd) {Cooldown anti-rebote\\(evita doble conteo)};
+\draw[arr] (r)--(cn); \draw[arr] (cn)--(cap); \draw[arr] (cap)--(inf);
+\draw[arr] (inf)--(reg); \draw[arr] (reg)--(cd);
+\draw[arr] (cd.east) -- ($(cd.east)+(4mm,0)$) |- (r.east);
+\node[font=\scriptsize,rotate=-90,text=black!60] at ($(cd.east)+(6.5mm,1.5mm)$) {ciclo};
+\node[gbox,minimum height=4mm,minimum width=6mm,inner sep=2pt,below=7mm of cd.south west,anchor=west] (lg) {};
+\node[font=\scriptsize,right=1mm of lg] {Conteo (tiempo real, confiable)};
+\node[bbox,minimum height=4mm,minimum width=6mm,inner sep=2pt,below=2mm of lg.west,anchor=west] (lb) {};
+\node[font=\scriptsize,right=1mm of lb] {Clasificación (best-effort, diferible)};
+\end{tikzpicture}
+\caption{Ciclo de un depósito: conteo (sensor, confiable) desacoplado de la clasificación (cámara~+~YOLO, best-effort).}\label{fig:arq}
+\end{figure}
+
+El conteo total es siempre el número de eventos del sensor, no de detecciones del modelo. Cuando la confianza de la clasificación cae por debajo del umbral, el registro se marca como \texttt{baja\_confianza} y su imagen alimenta el reentrenamiento. Un punto crítico que el sensor no resuelve: indica cuándo hay un objeto, pero no lo frena ni lo reencuadra. Por ello el punto de captura debe ubicarse donde el objeto esté quieto (o casi) y completo, no en plena caída; de lo contrario reaparece el \textit{motion blur} del segundo corte.
+
+\section{Rediseño físico propuesto de la estación}\label{sec:rediseno}
+Para que cualquiera de las plataformas funcione, la estructura de la máquina EcoBot debe modificarse de modo que la captura ocurra en condiciones controladas (Fig.~\ref{fig:red}). Los cambios propuestos son concretos:
+\begin{itemize}[leftmargin=1.2em,itemsep=2pt,topsep=3pt]
+\item Reposicionar la cámara para capturar el objeto completo y de frente, no una fracción lateral, y dotar la zona de captura de iluminación difusa y constante; esto mejora el mAP y reduce los casos de baja confianza.
+\item Alargar el tobogán y darle una inclinación suave (ángulo $\alpha$ a calibrar) para que los objetos se deslicen más lento, ampliando la ventana en la que se ven nítidos y completos, en lugar de caer en vacío acelerando.
+\item Incorporar dos sensores con funciones distintas: un Sensor~1 a la entrada que active la cámara y las luces al detectar un objeto entrante, y un Sensor~2 que registre el conteo del depósito. Esto evita mantener cámara e iluminación encendidas de forma permanente.
+\item Operar la captura por demanda reduce el consumo energético de forma significativa, lo que habilita la operación con baterías si la instalación lo requiere.
+\end{itemize}
+Se mantiene como prerrequisito operativo que el usuario deposite los objetos de a uno, lo que permite resolver el conteo con un esquema simple de antirrebote y \textit{cooldown}, sin necesidad de distinguir objetos solapados.
+
+% ===================== FIG 8: REDISENO FISICO (fotos) =====================
+\begin{figure*}[t]
+\centering
+\begin{subfigure}{0.33\textwidth}\centering
+  \includegraphics[height=3.55cm]{fig/red_sensores.png}
+  \caption{Doble sensor: activación (S1) y conteo (S2).}\label{fig:red-a}
+\end{subfigure}\hfill
+\begin{subfigure}{0.33\textwidth}\centering
+  \includegraphics[height=3.55cm]{fig/red_camara.png}
+  \caption{Cámara cenital: objeto completo en el encuadre.}\label{fig:red-b}
+\end{subfigure}\hfill
+\begin{subfigure}{0.33\textwidth}\centering
+  \includegraphics[height=3.55cm]{fig/red_prototipo.png}
+  \caption{Prototipo físico con la detección validada.}\label{fig:red-c}
+\end{subfigure}
+\caption{Rediseño físico propuesto de la estación ECOBOT. (a)~doble sensor para activar la captura por demanda (Sensor~1 enciende cámara e iluminación) y contar el depósito (Sensor~2); (b)~cámara cenital reposicionada para encuadrar el objeto completo en condiciones controladas, no una fracción lateral; (c)~prototipo físico con la detección operando sobre la botella en la zona de captura. El conjunto materializa los cuatro cambios de la Sección~\ref{sec:rediseno}: reposicionar la cámara, alargar e inclinar el tobogán, incorporar doble sensor y operar la captura por demanda.}\label{fig:red}
+\end{figure*}
+
+\section{Conclusiones}
+\begin{enumerate}[leftmargin=1.4em,itemsep=2pt,topsep=3pt]
+\item Con una metodología idéntica y reproducible, la Raspberry Pi 3 B+ clasifica una foto en 364,3~ms (2,74~FPS) de forma estable y sin \textit{thermal throttling} bajo carga sostenida; la Jetson Orin Nano Super lo hace en 24,6~ms (40,7~FPS), aproximadamente 15$\times$ más rápido.
+\item La mejora de la Jetson no tiene costo energético relevante: consume $\sim$6,6~W medidos, frente a $\sim$5~W nominales de la Pi 3 B+. El único costo real de actualizar es el precio del equipo.
+\item La Jetson está sobredimensionada para YOLO11n (usa $<$20~\% de su GPU), razón por la cual una prueba de estrés en ella carece de sentido. La Raspberry Pi 3 B+ está justa para la captura disparada.
+\item El dimensionamiento del hardware depende del paradigma de operación: para captura disparada, la Pi 3 B+ cumple y una Pi 4/5 es mejora opcional; para inferencia en vivo, la Pi 3 B+ es insuficiente y la Jetson se justifica. Se recomienda evaluar una Raspberry Pi 4/5 como punto intermedio, pendiente de validación experimental.
+\item La arquitectura de captura por evento, que desacopla un conteo confiable por sensor de una clasificación \textit{best-effort} por visión, vuelve irrelevante la latencia del equipo para el conteo y es la vía viable sobre hardware de bajo costo. Su éxito depende de resolver físicamente la captura.
+\item En la pose de operación de la estación ---objeto vertical, completo y nítido--- el modelo clasifica correctamente la botella de referencia, con una confianza cercana a 0,89. Este nivel es funcional para el flujo propuesto y puede elevarse reentrenando el modelo con más imágenes de las clases requeridas por el proyecto; el desempeño de clasificación es cuestión de datos y entrenamiento, no de plataforma.
+\end{enumerate}
+
+\section{Trabajo futuro y recomendaciones}
+Este corte cierra el trabajo del equipo sobre ECOBOT; no está previsto un corte posterior. Por ello, las siguientes líneas no son compromisos adquiridos, sino las mejoras que el equipo considera necesarias y deja documentadas como punto de partida para quien retome el proyecto:
+\begin{itemize}[leftmargin=1.2em,itemsep=2pt,topsep=3pt]
+\item Rediseñar físicamente la estación según la Sección~VI: reposicionamiento de cámara, iluminación controlada, tobogán más largo e inclinado, y doble sensor de activación y conteo.
+\item Medir experimentalmente una Raspberry Pi 4/5 con la misma metodología, para convertir la recomendación de plataforma intermedia en un dato respaldado.
+\item Reentrenar el modelo con un dataset ampliado de las clases requeridas por el proyecto (Can, HDPE, PET\_Bottle, Plastic\_wrapper, Tetrapak), capturado en la pose y las condiciones reales de la máquina ---objeto vertical y completo---, y validarlo con matriz de confusión para elevar la confianza de clasificación por encima del 0,89 actual.
+\item Implementar el registro de eventos de depósito (clase, \textit{timestamp}, confianza, miniatura y estado) con la separación entre conteo y clasificación descrita en la Sección~V.
+\item Validar el ángulo de inclinación del tobogán y el retardo de captura, de modo que la ventana en la que el objeto se ve nítido sea mayor que la dispersión temporal del sistema.
+\end{itemize}
+
+\begin{thebibliography}{9}
+\small
+\bibitem{yolo} Ultralytics, ``YOLO11,'' documentación técnica, 2024.
+\bibitem{ncnn} Tencent, ``NCNN: a high-performance neural network inference framework optimized for the mobile platform,'' repositorio de código abierto.
+\bibitem{trt} NVIDIA, ``NVIDIA TensorRT,'' documentación técnica, 2025.
+\bibitem{jetpack} NVIDIA, ``JetPack SDK 6.2,'' NVIDIA Developer, 2025.
+\bibitem{ultrajetson} Ultralytics, ``Quick Start Guide: NVIDIA Jetson with Ultralytics YOLO,'' docs.ultralytics.com, 2026.
+\bibitem{roboflow} Roboflow, ``Waste detection dataset,'' conjunto de datos público, Roboflow Universe.
+\bibitem{corte2} A.~Forero, J.~L.~Realpe y S.~Aristizábal, ``Reporte del Segundo Corte: Proyecto ECOBOT,'' Universidad ICESI, 2026.
+\end{thebibliography}
+
+\end{document}

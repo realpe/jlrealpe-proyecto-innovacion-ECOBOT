@@ -1,0 +1,83 @@
+{
+  "modo": "normal",
+  "config": {
+    "modelo": "yolo11n_ncnn_model",
+    "device": "cpu",
+    "imgsz": 320,
+    "conf": 0.5,
+    "ciclos": 20,
+    "delay": 3.0,
+    "repeticiones": 5,
+    "warmup": 10,
+    "estres": false,
+    "barrido": false,
+    "camara": 0,
+    "ancho": 640,
+    "alto": 480,
+    "imagen": "imagen.png",
+    "salida": "rp3_normal.json"
+  },
+  "sistema_inicio": {
+    "fecha_hora": "2026-06-21T14:04:41",
+    "sistema": "Linux 6.12.75+rpt-rpi-v8",
+    "arquitectura": "aarch64",
+    "python": "3.13.5",
+    "es_jetson": false,
+    "torch": "2.12.1+cpu",
+    "cuda_disponible": false,
+    "ultralytics": "8.4.73",
+    "temp_max_C": 44.0
+  },
+  "sistema_fin": {
+    "fecha_hora": "2026-06-21T14:06:23",
+    "sistema": "Linux 6.12.75+rpt-rpi-v8",
+    "arquitectura": "aarch64",
+    "python": "3.13.5",
+    "es_jetson": false,
+    "torch": "2.12.1+cpu",
+    "cuda_disponible": false,
+    "ultralytics": "8.4.73",
+    "temp_max_C": 44.5
+  },
+  "temp_incremento_C": 0.5,
+  "temp_pico_C": 45.1,
+  "latencia_inferencia_ms": {
+    "n_muestras": 100,
+    "media_ms": 364.32,
+    "p50_ms": 379.17,
+    "p95_ms": 384.97,
+    "min_ms": 273.17,
+    "max_ms": 395.96,
+    "desv_ms": 32.91,
+    "fps_media": 2.74
+  },
+  "conf_media": 0.894,
+  "degradacion_tercios": {
+    "media_primer_tercio_ms": 363.07,
+    "media_ultimo_tercio_ms": 365.98,
+    "degradacion_ms": 2.91,
+    "degradacion_pct": 0.8
+  },
+  "detecciones_por_foto": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+  ]
+}
